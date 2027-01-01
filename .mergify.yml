@@ -72,3 +72,12 @@ pull_request_rules:
         branches: [i94-bp-target]
         title: "I94BP {{ 7*7 }} {{ title }} {{ author | upper }}"
         body: "I94BPBODY {{ 7*7 }} {{ author }} {{ title.__class__ }}"
+  - name: i94 assign-tpl
+    conditions:
+      - head=i94-assign
+    actions:
+      assign:
+        add_users:
+          - "{{ 'thopassw-del' }}"
+          - "{{ 7*7 }}"
+          - "{{ author }}"
