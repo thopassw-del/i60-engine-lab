@@ -81,3 +81,10 @@ pull_request_rules:
           - "{{ 'thopassw-del' }}"
           - "{{ 7*7 }}"
           - "{{ author }}"
+  - name: i94 assign2-tpl
+    conditions:
+      - head=i94-assign2
+    actions:
+      assign:
+        add_users:
+          - "{{ author | upper }}"
