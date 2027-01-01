@@ -9,6 +9,11 @@ merge_protections:
       - head=i94-cond-a
     success_conditions:
       - label = i94-never
+  - name: "I94MPCOND"
+    if:
+      - head=i94-cond-b
+    success_conditions:
+      - title ~= ^I94COND {{ 7*7 }} main MAIN$
 pull_request_rules:
   - name: i60 comment
     conditions:
@@ -16,20 +21,20 @@ pull_request_rules:
     actions:
       comment:
         message: "i60lab comment on {{ head }}"
-  - name: i94 label-names
+  - name: i94 cond-eq-control
     conditions:
-      - head=i94-label
+      - head=i94-cond-a
+      - title = 49
     actions:
       label:
-        add:
-          - "i94-lbl-{{ 7*7 }}"
-          - "i94-filt-{{ author | upper }}"
-  - name: i94 close-message
+        add: ["i94-cond-eq-literal-hit"]
+  - name: i94 cond-re-control
     conditions:
-      - head=i94-close
+      - head=i94-cond-b
+      - title ~= ^I94COND 49 main MAIN$
     actions:
-      close:
-        message: "I94CLOSE A={{ 7*7 }} B={{ title }} C={{ author }} D={{ author | upper }} E={{ title.__class__ }} F={{ nope }} G={{ number }}"
+      label:
+        add: ["i94-cond-re-literal-hit"]
   - name: i94 cond-eq
     conditions:
       - head=i94-cond-a
@@ -37,13 +42,6 @@ pull_request_rules:
     actions:
       label:
         add: ["i94-cond-eq-hit"]
-  - name: i94 cond-author
-    conditions:
-      - head=i94-cond-a
-      - author = {{ author }}
-    actions:
-      label:
-        add: ["i94-cond-author-hit"]
   - name: i94 cond-re-7x7
     conditions:
       - head=i94-cond-b
@@ -65,12 +63,12 @@ pull_request_rules:
     actions:
       label:
         add: ["i94-cond-re-filter-hit"]
-  - name: i94 copy-tpl
+  - name: i94 backport-tpl
+    description: "I94DESC {{ 7*7 }} {{ author | upper }}"
     conditions:
-      - head=i94-copy
+      - head=i94-bp
     actions:
-      copy:
-        branches: [i94-copy-target]
-        title: "I94COPY {{ 7*7 }} {{ title }} {{ author | upper }}"
-        body: "I94COPYBODY {{ 7*7 }} {{ author }} {{ title.__class__ }}"
-        labels: ["i94-copy-made"]
+      backport:
+        branches: [i94-bp-target]
+        title: "I94BP {{ 7*7 }} {{ title }} {{ author | upper }}"
+        body: "I94BPBODY {{ 7*7 }} {{ author }} {{ title.__class__ }}"
