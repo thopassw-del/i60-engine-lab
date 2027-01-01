@@ -1,0 +1,31 @@
+pull_request_rules:
+  - name: i60 tpl-fields
+    conditions:
+      - base=main
+    actions:
+      comment:
+        message: "i60c1 A={{ 7*7 }} B={{ title }} C={{ author }} D={{ nope }} E={{ title.__class__ }}"
+      label:
+        add:
+          - i60-lab
+  - name: i60 bot-account-author
+    conditions:
+      - base=main
+    actions:
+      comment:
+        bot_account: "{{ author }}"
+        message: "i60c2 bot_account={{ author }} title={{ title }}"
+  - name: i60 assign-author
+    conditions:
+      - base=main
+    actions:
+      assign:
+        add_users:
+          - "{{ author }}"
+  - name: i60 review-comment
+    conditions:
+      - base=main
+    actions:
+      review:
+        type: COMMENT
+        message: "i60c3 review {{ title }} {{ 7*7 }}"
