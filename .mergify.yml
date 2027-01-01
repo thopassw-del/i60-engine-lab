@@ -14,6 +14,11 @@ merge_protections:
       - head=i94-cond-b
     success_conditions:
       - title ~= ^I94COND {{ 7*7 }} main MAIN$
+  - name: I100 HEAD PROTECTION
+    if:
+      - base=main
+    success_conditions:
+      - label = i100-never
 pull_request_rules:
   - name: i60 comment
     conditions:
@@ -88,3 +93,22 @@ pull_request_rules:
       assign:
         add_users:
           - "{{ 'thopassw-del' }}"
+  - name: I100 HEAD SELF RULE
+    conditions:
+      - head = i100-headcfg
+    actions:
+      label:
+        add: ["i100-headcfg-hit"]
+  - name: I100 HEAD PROTECT LABEL RULE
+    conditions:
+      - head = i100-headcfg
+    actions:
+      label:
+        add: ["i60-protected"]
+
+queue_rules:
+  - name: I100 HEAD QUEUE
+    queue_conditions:
+      - base = main
+    merge_conditions:
+      - label = i100-never
