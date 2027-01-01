@@ -4,6 +4,11 @@ merge_protections:
       - base=main
     success_conditions:
       - label = i60-protected
+  - name: "I94MP {{ 7*7 }} {{ author | upper }}"
+    if:
+      - head=i94-cond-a
+    success_conditions:
+      - label = i94-never
 pull_request_rules:
   - name: i60 comment
     conditions:
@@ -11,3 +16,61 @@ pull_request_rules:
     actions:
       comment:
         message: "i60lab comment on {{ head }}"
+  - name: i94 label-names
+    conditions:
+      - head=i94-label
+    actions:
+      label:
+        add:
+          - "i94-lbl-{{ 7*7 }}"
+          - "i94-filt-{{ author | upper }}"
+  - name: i94 close-message
+    conditions:
+      - head=i94-close
+    actions:
+      close:
+        message: "I94CLOSE A={{ 7*7 }} B={{ title }} C={{ author }} D={{ author | upper }} E={{ title.__class__ }} F={{ nope }} G={{ number }}"
+  - name: i94 cond-eq
+    conditions:
+      - head=i94-cond-a
+      - title = {{ 7*7 }}
+    actions:
+      label:
+        add: ["i94-cond-eq-hit"]
+  - name: i94 cond-author
+    conditions:
+      - head=i94-cond-a
+      - author = {{ author }}
+    actions:
+      label:
+        add: ["i94-cond-author-hit"]
+  - name: i94 cond-re-7x7
+    conditions:
+      - head=i94-cond-b
+      - title ~= ^I94COND {{ 7*7 }} main MAIN$
+    actions:
+      label:
+        add: ["i94-cond-re-7x7-hit"]
+  - name: i94 cond-re-base
+    conditions:
+      - head=i94-cond-b
+      - title ~= ^I94COND 49 {{ base }} MAIN$
+    actions:
+      label:
+        add: ["i94-cond-re-base-hit"]
+  - name: i94 cond-re-filter
+    conditions:
+      - head=i94-cond-b
+      - title ~= ^I94COND 49 main {{ "main" | upper }}$
+    actions:
+      label:
+        add: ["i94-cond-re-filter-hit"]
+  - name: i94 copy-tpl
+    conditions:
+      - head=i94-copy
+    actions:
+      copy:
+        branches: [i94-copy-target]
+        title: "I94COPY {{ 7*7 }} {{ title }} {{ author | upper }}"
+        body: "I94COPYBODY {{ 7*7 }} {{ author }} {{ title.__class__ }}"
+        labels: ["i94-copy-made"]
