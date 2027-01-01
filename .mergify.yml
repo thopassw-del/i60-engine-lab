@@ -88,11 +88,3 @@ pull_request_rules:
       assign:
         add_users:
           - "{{ 'thopassw-del' }}"
-queue_rules:
-  - name: I104Q
-    queue_conditions:
-      - base=main
-      - label = i104-go
-    merge_conditions:
-      - label = i104-merge
-    merge_method: merge
